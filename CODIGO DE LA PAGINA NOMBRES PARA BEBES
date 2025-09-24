@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Nombres para bebés — Significados, orígenes y favoritos (1k + formulario)</title>
+<style>
+  :root{--bg:#0b1220;--card:#0f172a;--muted:#94a3b8;--text:#e5e7eb;--accent:#22c55e;--accent2:#06b6d4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:linear-gradient(180deg,#07101b,#0b1220);color:var(--text)}
+  header{padding:22px 14px;text-align:center}
+  header h1{margin:0;font-size:clamp(22px,3.8vw,40px);font-weight:800}
+  header p{margin:10px auto 0;max-width:900px;color:var(--muted)}
+  .wrap{max-width:1200px;margin:0 auto;padding:14px;display:grid;gap:14px}
+  .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .pad{padding:14px}
+  .controls{display:grid;gap:10px}
+  @media(min-width:1100px){.controls{grid-template-columns:2.2fr 1fr 1fr 1fr 1fr .8fr}}
+  input,select,button{border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1726;color:var(--text);padding:10px}
+  button{cursor:pointer;font-weight:700}
+  .btn{background:linear-gradient(180deg,var(--accent),#16a34a);border:none}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:#bbf7d0}
+  .btn.sky{background:linear-gradient(180deg,var(--accent2),#0891b2);border:none}
+  .grid{display:grid;gap:12px}
+  @media(min-width:1100px){.grid.cols-3{grid-template-columns:1fr 1fr 1fr}}
+  .namecard{display:grid;gap:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px}
+  .namecard h3{margin:0;font-size:18px}
+  .tag{font-size:11px;opacity:.85;border:1px solid rgba(255,255,255,.18);padding:2px 8px;border-radius:999px;display:inline-block}
+  .muted{color:var(--muted)}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fav{cursor:pointer;font-weight:800;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px 10px}
+  .fav.active{background:rgba(34,197,94,.15);border-color:#34d399}
+  .badge{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12px;color:#cbd5e1}
+  .footer{opacity:.8;font-size:12px;text-align:center;margin:10px 0 20px}
+  .section-title{margin:0 0 8px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px}
+  .pagination{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .loading{padding:14px;text-align:center;color:#cbd5e1}
+  ul#tests{list-style:disc;padding-left:20px}
+  .pass{color:#86efac}
+  .fail{color:#fca5a5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nombres para bebés — significados y orígenes</h1>
+  <p>Explora una lista grande (1,000+), filtrable por letra inicial, género y origen. Guarda tus favoritos y exporta la selección. 100% auto‑dependiente. Ahora también puedes <b>agregar tus propios nombres</b> mediante un formulario seguro.</p>
+</header>
+
+<main class="wrap">
+  <section class="card pad">
+    <div class="controls">
+      <label>
+        <div class="muted" style="font-size:12px">Buscar</div>
+        <input id="q" placeholder="Escribe un nombre o una palabra del significado…"/>
+      </label>
+      <label>
+        <div class="muted" style="font-size:12px">Género</div>
+        <select id="genero">
+          <option value="">Todos</option>
+          <option>Niña</option>
+          <option>Niño</option>
+          <option>Unisex</option>
+        </select>
+      </label>
+      <label>
+        <div class="muted" style="font-size:12px">Origen</div>
+        <select id="origen">
+          <option value="">Todos</option>
+        </select>
+      </label>
+      <label>
+        <div class="muted" style="font-size:12px">Inicial</div>
+        <select id="inicial">
+          <option value="">Todas</option>
+        </select>
+      </label>
+      <label>
+        <div class="muted" style="font-size:12px">Ordenar por</div>
+        <select id="orden">
+          <option value="nombre">Nombre (A→Z)</option>
+          <option value="origen">Origen</option>
+          <option value="genero">Género</option>
+        </select>
+      </label>
+      <div class="tools">
+        <button id="btnRandom" class="btn sky" title="Sugerir un nombre al azar">Aleatorio 🎲</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="row-between">
+    <h2 class="section-title">Resultados</h2>
+    <div class="tools">
+      <span class="badge" id="count">0 nombres</span>
+      <div class="pagination">
+        <label class="muted" style="font-size:12px">Página</label>
+        <button id="prev" class="btn ghost">‹</button>
+        <input id="page" type="number" min="1" value="1" style="width:80px"/>
+        <span class="muted" id="totalPages">/ 1</span>
+        <button id="next" class="btn ghost">›</button>
+        <label class="muted" style="font-size:12px;margin-left:10px">Por página</label>
+        <select id="pageSize">
+          <option>30</option>
+          <option selected>60</option>
+          <option>120</option>
+          <option>240</option>
+        </select>
+      </div>
+      <button id="btnFavoritos" class="btn ghost">Ver favoritos ⭐</button>
+      <button id="btnExportCSV" class="btn">Exportar CSV</button>
+      <button id="btnReset" class="btn ghost">Limpiar filtros</button>
+    </div>
+  </section>
+
+  <section id="listado" class="grid cols-3"></section>
+  <div id="loading" class="loading">Cargando nombres… 0/1000</div>
+  <details id="dbg" class="loading" style="display:block;max-width:1200px;margin:0 auto;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.15);border-radius:10px"><summary>Diagnóstico</summary><pre id="dbglog" style="white-space:pre-wrap"></pre></details>
+
+  <!-- Formulario para agregar nombres manualmente -->
+  <section class="card pad">
+    <h3 class="section-title">Agregar un nombre (formulario)</h3>
+    <div class="controls" style="grid-template-columns:1fr 1fr 1fr 1fr auto">
+      <label><div class="muted" style="font-size:12px">Nombre</div><input id="f_nombre" placeholder="Ej: Ariana"/></label>
+      <label><div class="muted" style="font-size:12px">Significado</div><input id="f_significado" placeholder="Ej: La más santa"/></label>
+      <label><div class="muted" style="font-size:12px">Origen</div><input id="f_origen" placeholder="Ej: Griego"/></label>
+      <label><div class="muted" style="font-size:12px">Género</div>
+        <select id="f_genero">
+          <option>Niña</option>
+          <option>Niño</option>
+          <option>Unisex</option>
+        </select>
+      </label>
+      <div class="tools"><button id="btnAddOne" class="btn">Agregar</button></div>
+    </div>
+    <p class="muted">Se guarda localmente y aparece en la lista al instante.</p>
+  </section>
+
+  <!-- PRUEBAS -->
+  <section class="card pad">
+    <h2>Pruebas automáticas</h2>
+    <ul id="tests"></ul>
+  </section>
+
+  <p class="footer">Tip: Marca ⭐ para guardar en favoritos (se guardan en este navegador). — Hecho para Leury.</p>
+</main>
+
+<script>
+'use strict';
+// Polyfill mínimo
+if(!String.prototype.replaceAll){ String.prototype.replaceAll=function(a,b){ return this.split(a).join(b); }; }
+
+// Dataset base (semillas visibles)
+const BASE=[
+  {nombre:"Abel",significado:"Aliento, soplo; símbolo de brevedad",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Abigail",significado:"Alegría del padre",origen:"Hebreo",genero:"Niña"},
+  {nombre:"Abril",significado:"Apertura, florecimiento",origen:"Latín",genero:"Niña"},
+  {nombre:"Adriel",significado:"Rebaño de Dios",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Agustín",significado:"Venerable",origen:"Latín",genero:"Niño"},
+  {nombre:"Alejandra",significado:"Protectora de la humanidad",origen:"Griego",genero:"Niña"},
+  {nombre:"Alejandro",significado:"Defensor de los hombres",origen:"Griego",genero:"Niño"},
+  {nombre:"Alex",significado:"Protector",origen:"Griego",genero:"Unisex"},
+  {nombre:"Aurora",significado:"Amanecer",origen:"Latín",genero:"Niña"},
+  {nombre:"Benjamín",significado:"Hijo de la mano derecha",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Camila",significado:"Mensajera, la que asiste",origen:"Latín",genero:"Niña"},
+  {nombre:"Daniel",significado:"Dios es mi juez",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Emma",significado:"Universal",origen:"Germánico",genero:"Niña"},
+  {nombre:"Gabriel",significado:"Fortaleza de Dios",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Hannah",significado:"Gracia",origen:"Hebreo",genero:"Niña"},
+  {nombre:"Ian",significado:"Dios es misericordioso",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Jade",significado:"Piedra preciosa",origen:"Español",genero:"Niña"},
+  {nombre:"Leo",significado:"León",origen:"Latín",genero:"Niño"},
+  {nombre:"Lucía",significado:"Luz",origen:"Latín",genero:"Niña"},
+  {nombre:"Mateo",significado:"Don de Dios",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Noah",significado:"Descanso",origen:"Hebreo",genero:"Unisex"},
+  {nombre:"Olivia",significado:"Olivo, paz",origen:"Latín",genero:"Niña"},
+  {nombre:"Samuel",significado:"Dios escucha",origen:"Hebreo",genero:"Niño"},
+  {nombre:"Sofía",significado:"Sabiduría",origen:"Griego",genero:"Niña"},
+  {nombre:"Valentina",significado:"Valiente, vigorosa",origen:"Latín",genero:"Niña"},
+  {nombre:"Zoe",significado:"Vida",origen:"Griego",genero:"Niña"}
+];
+
+// Generador 1k (progresivo y compatible)
+const AUTOGEN_COUNT=1000;
+function seedPRNG(seed){ let t=seed>>>0; return ()=> (t=(t*1664525+1013904223)>>>0)/2**32; }
+const rnd=seedPRNG(20250923);
+const SYL_A=["a","e","i","o","u","ae","ia","io","ai","ea","ou","oa"];
+const SYL_B=["l","r","n","m","s","t","d","b","c","v","g","y","z","x"];
+const SYL_C=["la","na","ra","sa","ta","da","ma","lia","liah","riel","diel","iel","niel","vio","vian","beth","lin","lina","lena","son","ton","ias"];
+const ORIGENES=["Latín","Hebreo","Griego","Germánico","Celta","Árabe","Vasco","Nórdico","Eslavo","Maya","Quechua","Mapuche","Africano","Japonés","Chino","Gaélico"];
+const GENEROS=["Niña","Niño","Unisex"];
+const MEAN_TEMPL=["Significa ‘$1’ y evoca $2","Relacionado con $2; literalmente ‘$1’","De origen $3, asociado a $2","Forma moderna de un nombre que significa ‘$1’","Alude a $2; etimología de raíz $3"];
+const WORDS1=["luz","vida","alegría","paz","valentía","fortaleza","sabiduría","armonía","protección","esperanza","gracia","bondad","belleza","libertad"];
+const WORDS2=["la naturaleza","lo sagrado","lo familiar","el amanecer","las estrellas","el mar","la nobleza","la pureza","la música","los sueños","la fe","la serenidad"];
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);} 
+// Evita triples sin backrefs
+function squeezeTriples(str){ let out=''; let run=1; for(let i=0;i<str.length;i++){ if(i>0 && str[i].toLowerCase()===str[i-1].toLowerCase()) run++; else run=1; if(run<=2) out+=str[i]; } return out; }
+function buildName(){
+  const a=SYL_A[(rnd()*SYL_A.length)|0];
+  const b=SYL_B[(rnd()*SYL_B.length)|0];
+  const c=SYL_C[(rnd()*SYL_C.length)|0];
+  let name=cap(a+b+c);
+  name=squeezeTriples(name);
+  // variaciones básicas sin lookaheads
+  if(name.includes('ci')) name=name.replace('ci','ki');
+  else if(name.includes('ce')) name=name.replace('ce','ke');
+  else if(name.endsWith('i')) name=name.slice(0,-1)+'y';
+  return name;
+}
+function buildMeaning(){
+  const t=MEAN_TEMPL[(rnd()*MEAN_TEMPL.length)|0];
+  const w1=WORDS1[(rnd()*WORDS1.length)|0];
+  const w2=WORDS2[(rnd()*WORDS2.length)|0];
+  return t.replace('$1',w1).replace('$2',w2).replace('$3',ORIGENES[(rnd()*ORIGENES.length)|0]);
+}
+function generateAutogen(total, onProgress){
+  const seen=new Set(); const out=[]; let made=0;
+  return new Promise(resolve=>{
+    function step(){
+      let count=0;
+      while(count<200 && made<total){
+        const nombre=buildName(); if(seen.has(nombre)) {continue;} seen.add(nombre);
+        out.push({nombre,significado:buildMeaning()+" (sintético)",origen:ORIGENES[(rnd()*ORIGENES.length)|0],genero:GENEROS[(rnd()*GENEROS.length)|0]});
+        made++; count++;
+      }
+      try{ if(onProgress) onProgress(made,total); }catch{ }
+      if(made<total){ setTimeout(step,0); } else { resolve(out); }
+    }
+    step();
+  });
+}
+
+// Utilidades/UI
+const state={ data:[], autogen:[], favoritos:new Set(JSON.parse(localStorage.getItem('fav_names')||'[]')), extra:JSON.parse(localStorage.getItem('extra_names')||'[]'), viewFavs:false, page:1, pageSize:parseInt(localStorage.getItem('page_size')||'60',10)};
+const $=s=>document.querySelector(s);
+const elList=$('#listado'); const elCount=$('#count'); const elGenero=$('#genero'); const elOrigen=$('#origen'); const elInicial=$('#inicial'); const elOrden=$('#orden'); const elQ=$('#q'); const elPage=$('#page'); const elTotalPages=$('#totalPages'); const elPrev=$('#prev'); const elNext=$('#next'); const elPageSize=$('#pageSize'); const elLoading=$('#loading');
+function unique(arr){ return [...new Set(arr)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})); }
+function normalize(str){ const s=(str||'').toString().toLowerCase().normalize('NFD'); return s.replace(/[\u0300-\u036f]/g,''); }
+function composeData(){ state.data=[...BASE, ...state.autogen, ...state.extra]; }
+function buildFilters(){
+  const origenes=unique(state.data.map(x=>x.origen).filter(Boolean)); elOrigen.innerHTML='<option value="">Todos</option>'+origenes.map(o=>`<option>${o}</option>`).join('');
+  const iniciales=unique(state.data.map(x=>x.nombre?.[0]?.toUpperCase()).filter(Boolean)); elInicial.innerHTML='<option value="">Todas</option>'+iniciales.map(i=>`<option>${i}</option>`).join('');
+}
+function paginate(list){ const total=list.length; const pages=Math.max(1,Math.ceil(total/state.pageSize)); if(state.page>pages) state.page=pages; const start=(state.page-1)*state.pageSize; const end=Math.min(start+state.pageSize,total); elPage.value=state.page; elTotalPages.textContent='/ '+pages; elPageSize.value=String(state.pageSize); return {slice:list.slice(start,end), total, pages, start, end}; }
+function render(list){
+  const ord=elOrden.value;
+  list=list.slice().sort((a,b)=>{ if(ord==='nombre') return a.nombre.localeCompare(b.nombre,'es',{sensitivity:'base'}); if(ord==='origen') return a.origen.localeCompare(b.origen,'es',{sensitivity:'base'})||a.nombre.localeCompare(b.nombre,'es'); if(ord==='genero') return a.genero.localeCompare(b.genero,'es',{sensitivity:'base'})||a.nombre.localeCompare(b.nombre,'es'); return 0; });
+  const {slice,total,pages,start,end}=paginate(list);
+  elList.innerHTML='';
+  for(const item of slice){ const fav=state.favoritos.has(item.nombre); const card=document.createElement('article'); card.className='namecard'; card.innerHTML=`<div class="row-between"><h3>${item.nombre}</h3><button class="fav ${fav?'active':''}" data-name="${item.nombre}">⭐</button></div><div class="muted">${item.significado}</div><div class="tools"><span class="tag">${item.genero||'—'}</span><span class="tag">${item.origen||'—'}</span><span class="tag">Inicial: ${item.nombre[0]}</span></div>`; elList.appendChild(card); }
+  elCount.textContent=`${total} nombre${total!==1?'s':''} (mostrando ${start+1}–${end})`;
+}
+function getFiltered(){ let list=state.data; const q=normalize(elQ.value); const g=elGenero.value; const o=elOrigen.value; const i=elInicial.value; if(q){ list=list.filter(x=>normalize(x.nombre).includes(q)||normalize(x.significado).includes(q)); } if(g){ list=list.filter(x=>x.genero===g); } if(o){ list=list.filter(x=>x.origen===o); } if(i){ list=list.filter(x=>x.nombre.toUpperCase().startsWith(i.toUpperCase())); } if(state.viewFavs){ list=list.filter(x=>state.favoritos.has(x.nombre)); } return list; }
+function update(){ render(getFiltered()); }
+function toCSV(rows){ return rows.map(r=> r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'); }
+function setupEvents(){
+  [elQ,elGenero,elOrigen,elInicial,elOrden].forEach(el=> el.addEventListener('input',()=>{ state.page=1; update(); }));
+  $('#btnReset').addEventListener('click',()=>{ elQ.value=''; elGenero.value=''; elOrigen.value=''; elInicial.value=''; elOrden.value='nombre'; state.viewFavs=false; state.page=1; update(); });
+  $('#btnFavoritos').addEventListener('click',()=>{ state.viewFavs=!state.viewFavs; state.page=1; update(); });
+  $('#btnRandom').addEventListener('click',()=>{ const list=getFiltered(); if(!list.length) return; const pick=list[(Math.random()*list.length)|0]; alert(`Sugerencia: ${pick.nombre} — ${pick.significado}`); });
+  $('#btnExportCSV').addEventListener('click',()=>{ const rows=[["Nombre","Significado","Origen","Género"]].concat(getFiltered().map(x=>[x.nombre,x.significado,x.origen,x.genero])); const csv=toCSV(rows); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='nombres.csv'; a.click(); });
+  elList.addEventListener('click',(e)=>{ const btn=e.target.closest('.fav'); if(!btn) return; const name=btn.dataset.name; if(state.favoritos.has(name)) state.favoritos.delete(name); else state.favoritos.add(name); localStorage.setItem('fav_names', JSON.stringify([...state.favoritos])); update(); });
+  // Formulario agregar uno
+  document.getElementById('btnAddOne').addEventListener('click',()=>{ const nombre=(document.getElementById('f_nombre').value||'').trim(); const significado=(document.getElementById('f_significado').value||'').trim(); const origen=(document.getElementById('f_origen').value||'').trim(); const genero=document.getElementById('f_genero').value||''; if(!nombre||!significado){ alert('Nombre y significado son obligatorios.'); return; } const exists=state.data.some(x=> x.nombre.toLowerCase()===nombre.toLowerCase()); if(exists){ alert('Ese nombre ya existe.'); return; } state.extra.push({nombre,significado,origen,genero}); localStorage.setItem('extra_names', JSON.stringify(state.extra)); composeData(); buildFilters(); state.page=1; update(); document.getElementById('f_nombre').value=''; document.getElementById('f_significado').value=''; document.getElementById('f_origen').value=''; document.getElementById('f_genero').value='Niña'; });
+  // Paginación
+  elPrev.addEventListener('click',()=>{ if(state.page>1){ state.page--; update(); }});
+  elNext.addEventListener('click',()=>{ const pages=parseInt(elTotalPages.textContent.replace('/',''))||1; if(state.page<pages){ state.page++; update(); }});
+  elPage.addEventListener('change',()=>{ const p=Math.max(1, parseInt(elPage.value||'1',10)); state.page=p; update(); });
+  elPageSize.addEventListener('change',()=>{ state.pageSize=parseInt(elPageSize.value,10); localStorage.setItem('page_size', String(state.pageSize)); state.page=1; update(); });
+}
+
+// Pruebas
+function report(name, ok, msg){ const ul=document.getElementById('tests'); if(!ul) return; const li=document.createElement('li'); li.textContent = name+': '+(ok?'OK':'FALLÓ')+(msg?(' — '+msg):''); li.className = ok? 'pass' : 'fail'; ul.appendChild(li); }
+function runTests(){
+  try{
+    report('BASE cargada', BASE.length>=20, 'len='+BASE.length);
+    report('Autogenerados (conteo)', state.autogen.length===AUTOGEN_COUNT, `len=${state.autogen.length}`);
+    const prev=elQ.value; elQ.value='abel'; const c=getFiltered().length; elQ.value=prev; update(); report('Filtro por texto', c>=1, 'coincidencias='+c);
+    const csv=toCSV([["Nombre","Significado"],["Comilla","valor \"entre comillas\""]]); report('CSV escapa comillas', csv.includes('""entre comillas""'));
+  }catch(err){ report('Suite de pruebas', false, err.message); }
+}
+
+(function init(){
+  const log=(m)=>{ const el=document.getElementById('dbglog'); if(el){ el.textContent += (m+'\n'); } };
+  try{
+    log('Iniciando generación de nombres…');
+    generateAutogen(AUTOGEN_COUNT, (n,t)=>{ const el=document.getElementById('loading'); if(el) el.textContent=`Cargando nombres… ${n}/${t}`; }).then(arr=>{
+      log('Generación completada: '+arr.length);
+      state.autogen=arr; composeData(); buildFilters(); setupEvents(); update(); runTests();
+      const el=document.getElementById('loading'); if(el) el.remove();
+    }).catch(err=>{ log('Error en generateAutogen: '+err.message); });
+  }catch(err){
+    console.error(err); log('Error general: '+err.message);
+    const msg=document.createElement('div'); msg.className='loading'; msg.textContent='Error: '+err.message; document.querySelector('main').appendChild(msg);
+  }
+})();
+</script>
+</body>
+</html>
